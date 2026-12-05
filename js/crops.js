@@ -38,7 +38,7 @@ Object.assign(UI, {
   ],
   limeNote: ['Julat panduan ialah nilai umum untuk pH dalam air. Makmal mungkin melaporkan pH dalam kalsium klorida, yang bacaannya lebih rendah.',
              'Guide ranges are general values for pH in water. A laboratory may report pH in calcium chloride, which reads lower.',
-             '适宜范围是按水浸提 pH 给出的一般数值。实验室报告的可能是氯化钙浸提 pH，读数会偏低。'],
+             '适宜范围是按水测 pH 给出的一般数值。实验室报告的可能是氯化钙测 pH，读数会偏低。'],
 
   /* fertiliser tool: tree programme */
   modeTree: ['Program pokok', 'Tree programme', '果树施肥计划'],
