@@ -5,6 +5,16 @@
    ['src', …] block saying where it came from and where it applies. */
 
 Object.assign(UI, {
+  /* sharing the app */
+  shareTitle: ['Kongsi aplikasi ini', 'Share this app', '分享本应用'],
+  shareIntro: ['Imbas kod QR dengan kamera telefon, atau hantar pautan.', 'Scan the QR code with a phone camera, or send the link.', '用手机相机扫描二维码，或发送链接。'],
+  shareQrAlt: ['Kod QR ke aplikasi Sains Tanah', 'QR code for the Soil Science app', '土壤科学应用的二维码'],
+  shareWhatsApp: ['Kongsi di WhatsApp', 'Share on WhatsApp', '分享到 WhatsApp'],
+  shareCopy: ['Salin pautan', 'Copy link', '复制链接'],
+  shareMore: ['Kongsi…', 'Share…', '更多分享…'],
+  shareCopied: ['Pautan disalin.', 'Link copied.', '链接已复制。'],
+  shareCopyFail: ['Tidak dapat menyalin. Tekan lama pada pautan di atas untuk menyalinnya.', 'Could not copy. Press and hold the link above to copy it.', '无法复制。请长按上方链接进行复制。'],
+  shareMessage: ['Sains Tanah: panduan tanah di lapangan dalam Bahasa Melayu, English dan 中文.', 'Soil Science: a soil field guide in Bahasa Melayu, English and 中文.', '土壤科学：马来文、英文和中文三语土壤田间指南。'],
   toolsIntro: ['Lima alat untuk digunakan di tapak.', 'Five tools to use at the site.', '五个可在田间使用的工具。'],
   srcLabel: ['Sumber', 'Source', '来源'],
   appliesLabel: ['Terpakai untuk', 'Applies to', '适用范围'],

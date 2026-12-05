@@ -7,6 +7,7 @@ A soil field guide in Bahasa Melayu, English and Chinese, built from the topics 
 - **Records**: a per-plot field record. Save texture, pH, slope and fertiliser results from the tools, add notes, keep the grade, cost and organic flag of each application, see nutrients and cost applied per plot and year, export a plot as CSV, and back up or restore everything as a JSON file. Data stays in the browser on the device.
 - **Search**: one box on the home page searches lessons, practicals, tools and the glossary in any of the three languages, with aliases such as gambut / peat / 泥炭土.
 - **Glossary**: searchable terms shown in all three languages.
+- **Share**: the bottom of the home page shows a QR code for the app, a WhatsApp share button, a copy-link button and, where the phone supports it, the system share sheet. The QR code is `icons/qr.svg`; if the app moves to a new address, regenerate it and update `APP_URL` in `js/app.js`.
 - **Textbook index**: maps the lecture-note section numbers (1.1 to 1.3.2) to the guide.
 
 No build step. Open `index.html`, or serve the folder:

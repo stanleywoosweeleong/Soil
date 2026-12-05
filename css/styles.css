@@ -435,3 +435,9 @@ body.picking { overflow: hidden; }
 .unitno { color: var(--muted); font-weight: 500; margin-right: 2px; }
 .quizart { display: block; margin: 8px 0 0; }
 .emptybox { display: grid; justify-items: start; gap: 4px; }
+
+/* ----- share the app ----- */
+.sharebox { border-top: 1px solid var(--line); margin-top: 2rem; padding-top: 0.5rem; }
+.sharebox .qr { display: block; width: 180px; height: 180px; padding: 8px; background: #fff; border-radius: var(--r); border: 1px solid var(--line); }
+.shareurl { overflow-wrap: anywhere; }
+.sharebox .lesson-end { margin: 1rem 0 0.5rem; }

@@ -272,7 +272,39 @@
           <li><a class="extra" href="#/kuiz/${u.n}"><span class="tag">${esc(t('quiz'))}</span><span class="ltitle">${quizSize(u.n)} ${esc(t('questions'))}</span>${best[u.n] !== undefined ? `<span class="tick">${esc(t('best'))} ${esc(best[u.n])}/${quizSize(u.n)}</span>` : ''}</a></li>
         </ul>
       </div>`).join('')}
+    </section>
+    ${shareBox()}`;
+  }
+
+  /* ----- sharing the app ----- */
+  /* the published address; the QR code in icons/qr.svg encodes this same link */
+  const APP_URL = 'https://stanleywoosweeleong.github.io/Soil/index.html';
+  const shareText = () => `${t('shareMessage')}\n${APP_URL}`;
+  function shareBox() {
+    return `<section class="sharebox" aria-labelledby="share-h">
+      <h2 class="sec" id="share-h">${esc(t('shareTitle'))}</h2>
+      <p>${esc(t('shareIntro'))}</p>
+      <img class="qr" src="icons/qr.svg" width="180" height="180" alt="${esc(t('shareQrAlt'))}">
+      <p class="shareurl"><a href="${APP_URL}">${APP_URL}</a></p>
+      <div class="lesson-end">
+        <a class="btn" href="https://wa.me/?text=${encodeURIComponent(shareText())}" target="_blank" rel="noopener">${esc(t('shareWhatsApp'))}</a>
+        <button type="button" class="btn ghost" data-copylink="1">${esc(t('shareCopy'))}</button>
+        ${navigator.share ? `<button type="button" class="btn ghost" data-sharenative="1">${esc(t('shareMore'))}</button>` : ''}
+      </div>
+      <p class="hint" id="sharemsg" role="status"></p>
     </section>`;
+  }
+  function copyLink() {
+    const say = key => { const m = document.getElementById('sharemsg'); if (m) m.textContent = t(key); };
+    const fallback = () => {
+      const ta = document.createElement('textarea');
+      ta.value = APP_URL; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      let ok = false; try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+      ta.remove(); say(ok ? 'shareCopied' : 'shareCopyFail');
+    };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(APP_URL).then(() => say('shareCopied'), fallback);
+    else fallback();
   }
 
   const unitHead = (u, title) => `<a class="back" href="#/">‹ ${esc(t('backToNotes'))}</a>
@@ -1123,6 +1155,8 @@
     const d = el.dataset;
     if (d.langpick) { if (setLang(d.langpick)) { showLangPick(false); render(false); } return; }
     if (d.lang) { if (setLang(d.lang)) render(true); return; }
+    if (d.copylink) { copyLink(); return; }
+    if (d.sharenative) { navigator.share({ title: t('appName'), text: t('shareMessage'), url: APP_URL }).catch(() => {}); return; }
     if (el.id === 'theme') { theme = d.theme === 'dark' ? 'dark' : 'light'; store.set('theme', theme); render(true); return; }
     if (d.hz) {
       horizon = d.hz;

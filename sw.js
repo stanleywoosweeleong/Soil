@@ -28,6 +28,7 @@ const SHELL = [
   './icons/icon-512.png',
   './icons/apple-touch-icon.png',
   './icons/favicon-48.png',
+  './icons/qr.svg',
   './icons/icon-maskable-512.png',
   './icons/icon-maskable.svg',
   './manifest.webmanifest',
