@@ -40,6 +40,20 @@
     return Math.log(t / a) / L + (1 - t / b) / L;
   }
 
+  /* ---------- infiltration ---------- */
+  /* f: steady (basic) infiltration rate in mm per hour, from FAO Irrigation Water Management
+     Training Manual No. 5, Annex 2, Table 7 (sand 30 or more, loam 10-20, clay 1-5).
+     fill: mm of water needed to wet each mm of depth; rough teaching values. */
+  const INFIL = { sand: { f: 40, fill: 0.08 }, loam: { f: 15, fill: 0.15 }, clay: { f: 3, fill: 0.2 } };
+  /* Rain falling at `rate` mm per hour for `minutes`: how much soaks in, how much is left on the
+     surface to pond or run off, and how deep the wet soil reaches (all in mm). Uses the steady rate
+     throughout; dry soil takes water a little faster for the first minutes. */
+  function infiltrate(kind, rate, minutes) {
+    const h = Math.max(0, minutes) / 60, s = INFIL[kind];
+    const soaked = Math.min(rate, s.f) * h;
+    return { soaked, ponded: rate * h - soaked, depth: soaked / s.fill };
+  }
+
   /* ---------- numbers as shown ---------- */
   /* Every quantity on screen is printed to four significant figures, or as a whole number from 1,000 up.
      shownAs() is the value that printed text stands for, so a line can say "≈" when it was rounded. */
@@ -159,7 +173,7 @@
     return out;
   }
 
-  const api = { classify, jarFallTime, jarSettled, shownAs, isExact, eq, massParts, blank, isCount, pctOk, gradeOk, slopeOf, classOf, HA, areaHa, fertProblem, fertLines, parseGrade, measures, appliedOf, summarise };
+  const api = { classify, jarFallTime, jarSettled, INFIL, infiltrate, shownAs, isExact, eq, massParts, blank, isCount, pctOk, gradeOk, slopeOf, classOf, HA, areaHa, fertProblem, fertLines, parseGrade, measures, appliedOf, summarise };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.SoilCalc = api;
 })(typeof self !== 'undefined' ? self : globalThis);

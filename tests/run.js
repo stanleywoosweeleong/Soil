@@ -159,6 +159,19 @@ test('jar test: each fraction settles in order and finishes on time', () => {
   }
 });
 
+test('infiltration: sand takes in most, clay ponds first, water is conserved', () => {
+  for (const rate of [5, 20, 50]) {
+    const r = ['sand', 'loam', 'clay'].map(k => calc.infiltrate(k, rate, 60));
+    assert.ok(r[0].soaked >= r[1].soaked && r[1].soaked >= r[2].soaked, 'sand soaks in most');
+    assert.ok(r[0].depth > r[1].depth && r[1].depth > r[2].depth, 'water goes deepest in sand');
+    for (const x of r) assert.ok(Math.abs(x.soaked + x.ponded - rate) < 1e-9 && x.ponded >= 0, 'rain soaks in or stays on top');
+  }
+  assert.ok(calc.infiltrate('clay', 5, 60).ponded > 0 && calc.infiltrate('loam', 5, 60).ponded === 0, 'light rain ponds on clay only');
+  assert.strictEqual(calc.infiltrate('sand', 20, 0).soaked, 0);
+  /* the rates stay inside the FAO ranges they are taken from */
+  assert.ok(calc.INFIL.sand.f >= 30 && calc.INFIL.loam.f >= 10 && calc.INFIL.loam.f <= 20 && calc.INFIL.clay.f >= 1 && calc.INFIL.clay.f <= 5);
+});
+
 test('flat ground is a valid slope; blank, negative and zero-run are not', () => {
   assert.deepStrictEqual([calc.slopeOf('0', '10').pct, calc.slopeOf('0', '10').deg], [0, 0]);
   assert.strictEqual(calc.slopeOf('1.5', '10').pct, 15);
