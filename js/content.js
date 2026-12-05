@@ -107,7 +107,7 @@ const UI = {
     'Enter a pH reading to see what it means and what to do.',
     '输入土壤 pH 读数，了解它代表什么，以及该如何处理。',
   ],
-  phValue: ['pH tanah (dalam air)', 'Soil pH (in water)', '土壤 pH（水测）'],
+  phValue: ['pH tanah (dalam air)', 'Soil pH (in water)', '土壤 pH（加水测定）'],
   phLimited: ['Sukar diambil', 'Hard to take up', '较难吸收的养分'],
   phExcess: ['Boleh berlebihan hingga toksik', 'Can build up to toxic levels', '可能过量致毒的元素'],
   phNone: ['Tiada yang ketara', 'Nothing notable', '无'],
