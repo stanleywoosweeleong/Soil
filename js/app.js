@@ -207,7 +207,122 @@
       <figcaption><b>${esc(tr(f.cap))}</b><ol>${f.key.map(k => `<li>${rich(k)}</li>`).join('')}</ol></figcaption>
     </figure>`;
   }
-  const FIGS = { profile: figProfile, composition: figComposition, structure: figStructure, phscale: figPhScale };
+  /* ----- jar test animation ----- */
+  /* The slider runs on a log scale from shaking to two days, so seconds and days both get room. */
+  const JAR_MAX = 2 * 86400, JAR_STEPS = 1000, JAR_PLAY_MS = 14000;
+  const JAR_SOILS = [
+    { id: 'sandy', key: 'jarSandy', f: [75, 15, 10] },
+    { id: 'loam', key: 'jarLoam', f: [40, 40, 20] },
+    { id: 'clayey', key: 'jarClayey', f: [20, 25, 55] },
+  ];
+  const JAR_KINDS = ['sand', 'silt', 'clay'];
+  const jar = { soil: 'loam', x: 0, playing: false, raf: 0, timer: 0, stage: -1 };
+  const jarTime = () => (jar.x <= 0 ? 0 : Math.pow(JAR_MAX, jar.x / JAR_STEPS));
+  const jarX = s => Math.round(JAR_STEPS * Math.log(s) / Math.log(JAR_MAX));
+  /* fixed pseudo-random particles, so the picture never jumps between frames */
+  const JAR_DOTS = (() => { let s = 20240611; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    return Array.from({ length: 140 }, () => ({ k: r(), u: r(), x: r(), y: r() })); })();
+  function jarClock(s) {
+    const sp = lang === 'zh' ? '' : ' ', part = (n, key) => `${n}${sp}${t(key)}`;
+    if (s <= 0) return t('jarJust');
+    if (s < 59.5) return part(Math.max(1, Math.round(s)), 'jarSec');
+    if (s < 600) { const m = Math.floor(s / 60), r = Math.round(s - m * 60); return part(m, 'jarMin') + (r ? sp + part(r, 'jarSec') : ''); }
+    if (s < 3570) return part(Math.round(s / 60), 'jarMin');
+    if (s < 86100) { const h = Math.floor(s / 3600 + 0.0083), m = Math.round((s - h * 3600) / 60); return part(h, 'jarHour') + (m > 0 ? sp + part(m, 'jarMin') : ''); }
+    const d = Math.floor(s / 86400 + 0.004), h = Math.round((s - d * 86400) / 3600);
+    return part(d, d === 1 ? 'jarDay' : 'jarDays') + (h > 0 ? sp + part(h, 'jarHour') : '');
+  }
+  function jarState() {
+    const soil = JAR_SOILS.find(x => x.id === jar.soil), s = jarTime();
+    const f = soil.f.map(v => v / 100), done = JAR_KINDS.map(k => SoilCalc.jarSettled(k, s));
+    const stage = s <= 0 ? 0 : done[0] < 0.97 ? 1 : done[1] < 0.9 ? 2 : done[2] < 0.9 ? 3 : 4;
+    return { soil, s, f, done, stage };
+  }
+  function jarSvg(st) {
+    const C = { water: '#3f7fa6', sand: '#d9b77a', silt: '#b08a5a', clay: '#a65530', mud: '#94693f' };
+    const X0 = 112, W = 96, TOP = 30, BOT = 166, SED = 60;       // water surface, jar floor, depth of all the soil once settled
+    const h = JAR_KINDS.map((k, i) => SED * st.f[i] * st.done[i]);
+    const ySand = BOT - h[0], ySilt = ySand - h[1], yClay = ySilt - h[2];
+    const mud = Math.min(0.85, 1.7 * (st.f[1] * (1 - st.done[1]) + st.f[2] * (1 - st.done[2])) + 0.6 * st.f[0] * (1 - st.done[0]));
+    const R = [2.6, 1.6, 1];
+    const dots = JAR_DOTS.map(d => {
+      const i = d.k < st.f[0] ? 0 : d.k < st.f[0] + st.f[1] ? 1 : 2;
+      const T = SoilCalc.jarFallTime(JAR_KINDS[i], d.u), y = TOP + 4 + (d.y + st.s / T) * (BOT - TOP - 4);
+      return y >= yClay - R[i] ? '' : `<circle cx="${(X0 + 5 + d.x * (W - 10)).toFixed(1)}" cy="${y.toFixed(1)}" r="${R[i]}" fill="${C[JAR_KINDS[i]]}"/>`;
+    }).join('');
+    const band = (y, hh, col) => (hh > 0.4 ? `<rect x="${X0}" y="${y.toFixed(2)}" width="${W}" height="${(hh + 0.4).toFixed(2)}" fill="${col}"/>` : '');
+    /* numbered markers beside the layers, pushed apart so thin layers never overlap */
+    const mids = [ySand + h[0] / 2, ySilt + h[1] / 2, yClay + h[2] / 2], at = [];
+    mids.forEach((m, i) => { at[i] = i ? Math.min(m, at[i - 1] - 20) : m; });
+    const tags = [0, 1, 2].map(i => (h[i] > 2 ? `<path d="M${X0 + W + 2} ${mids[i].toFixed(1)}h12L${X0 + W + 28} ${at[i].toFixed(1)}" fill="none" stroke="var(--ink)" stroke-width="1.5"/><circle cx="${X0 + W + 37}" cy="${at[i].toFixed(1)}" r="9" fill="var(--ink)" stroke="var(--surface)" stroke-width="1.5"/><text x="${X0 + W + 37}" y="${(at[i] + 4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--surface)">${3 - i}</text>` : '')).join('');
+    return `<rect x="118" y="8" width="84" height="12" rx="3" fill="var(--muted)"/>
+      <g clip-path="url(#jarclip)"><rect x="${X0}" y="22" width="${W}" height="146" fill="var(--wash)"/>
+        <rect x="${X0}" y="${TOP}" width="${W}" height="${BOT - TOP}" fill="${C.water}" opacity="0.3"/>
+        <rect x="${X0}" y="${TOP}" width="${W}" height="${Math.max(0, yClay - TOP).toFixed(2)}" fill="${C.mud}" opacity="${mud.toFixed(3)}"/>
+        ${dots}${band(ySand, h[0], C.sand)}${band(ySilt, h[1], C.silt)}${band(yClay, h[2], C.clay)}</g>
+      <rect x="110" y="20" width="100" height="150" rx="10" fill="none" stroke="var(--muted)" stroke-width="2"/>
+      ${tags}`;
+  }
+  const jarTicks = () => `<span class="ph-ticks">${[0, 60, 3600, JAR_MAX].map(s => `<span style="left:${(s ? jarX(s) / JAR_STEPS : 0) * 100}%">${esc(s ? jarClock(s) : '0')}</span>`).join('')}</span>`;
+  const jarKey = st => [2, 1, 0].map(i => `<li><span>${3 - i}. ${esc(t(JAR_KINDS[i]))} (${st.soil.f[i]}%)</span><b>${esc(fill('jarSettledPct', { n: Math.round(st.done[i] * 100) }))}</b></li>`).join('');
+  function figJar(onTool) {
+    const st = jarState(); jar.stage = st.stage;
+    return `<figure class="illus jarsim">
+      <svg viewBox="0 0 320 180" role="img" aria-label="${esc(t('jarSimTitle'))}" font-family="inherit"><defs><clipPath id="jarclip"><rect x="112" y="22" width="96" height="146" rx="8"/></clipPath></defs><g id="jarg">${jarSvg(st)}</g></svg>
+      <figcaption>
+        <b>${esc(t('jarSimTitle'))}</b>
+        <div class="seg small" role="group" aria-label="${esc(t('jarSample'))}">${JAR_SOILS.map(x => `<button type="button" data-jarsoil="${x.id}" aria-pressed="${x.id === jar.soil}">${esc(t(x.key))}</button>`).join('')}</div>
+        <p class="label">${esc(t('jarSince'))}</p>
+        <p class="jartime" id="jartime">${esc(jarClock(st.s))}</p>
+        <label class="jarslider"><span class="vh">${esc(t('jarSince'))}</span>
+          <input type="range" id="r-jar" min="0" max="${JAR_STEPS}" step="1" value="${Math.round(jar.x)}" aria-valuetext="${esc(jarClock(st.s))}">${jarTicks()}</label>
+        <div class="lesson-end"><button type="button" class="btn" id="jarplay" data-jarplay="1">${esc(t(jar.playing ? 'jarPause' : 'jarPlay'))}</button><button type="button" class="btn ghost" data-jarshake="1">${esc(t('jarShake'))}</button></div>
+        <p id="jarmsg" aria-live="polite">${esc(t('jarStage' + st.stage))}</p>
+        <ul class="res plain-res" id="jarkey">${jarKey(st)}</ul>
+        ${onTool ? `<div class="lesson-end"><button type="button" class="btn ghost" data-jaruse="1">${esc(t('jarUse'))}</button></div>` : ''}
+        <p class="hint">${esc(t('jarModel'))}</p>
+      </figcaption>
+    </figure>`;
+  }
+  /* redraws only the moving parts; returns false once the figure has left the page */
+  function updateJar() {
+    const g = document.getElementById('jarg');
+    if (!g) return false;
+    const st = jarState();
+    g.innerHTML = jarSvg(st);
+    document.getElementById('jartime').textContent = jarClock(st.s);
+    const r = document.getElementById('r-jar'); r.value = Math.round(jar.x); r.setAttribute('aria-valuetext', jarClock(st.s));
+    document.getElementById('jarkey').innerHTML = jarKey(st);
+    document.getElementById('jarplay').textContent = t(jar.playing ? 'jarPause' : 'jarPlay');
+    if (st.stage !== jar.stage) { jar.stage = st.stage; document.getElementById('jarmsg').textContent = t('jarStage' + st.stage); }
+    return true;
+  }
+  function jarStop() { cancelAnimationFrame(jar.raf); clearTimeout(jar.timer); jar.playing = false; }
+  function jarPlay() {
+    jarStop();
+    if (jar.x >= JAR_STEPS) jar.x = 0;
+    jar.playing = true;
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      /* no continuous motion: step from one moment to the next */
+      const stops = [0, 10, 60, 600, 3600, 21600, 86400, JAR_MAX].map(s => (s ? jarX(s) : 0));
+      const next = () => { const n = stops.find(v => v > jar.x); if (n === undefined) { jar.playing = false; updateJar(); return; }
+        jar.x = n; if (updateJar()) jar.timer = setTimeout(next, 1500); else jar.playing = false; };
+      if (!updateJar()) { jar.playing = false; return; }
+      jar.timer = setTimeout(next, 600);
+      return;
+    }
+    let last = performance.now();
+    const tick = now => {
+      jar.x = Math.min(JAR_STEPS, jar.x + ((now - last) / JAR_PLAY_MS) * JAR_STEPS); last = now;
+      if (jar.x >= JAR_STEPS) jar.playing = false;
+      if (!updateJar()) { jar.playing = false; return; }
+      if (jar.playing) jar.raf = requestAnimationFrame(tick);
+    };
+    updateJar();
+    jar.raf = requestAnimationFrame(tick);
+  }
+
+  const FIGS = { profile: figProfile, composition: figComposition, structure: figStructure, phscale: figPhScale, jar: () => figJar(false) };
   const TOOLS = ['tekstur', 'ph', 'cerun', 'tanda', 'baja'];
   /* the picture shown under each tool: how to take the measurement it asks for */
   const TOOL_FIG = { tekstur: 'jar', ph: 'phmeter', cerun: 'slope', tanda: 'mobile', baja: 'scoop' };
@@ -373,7 +488,7 @@
       <p class="lede">${esc(t('toolsIntro'))}</p>
       <div class="seg">${TOOLS.map(k => `<a href="#/alat/${k}" ${k === cur ? 'aria-current="page"' : ''}>${esc(t(TOOL_KEYS[k]))}</a>`).join('')}</div>
       <div class="tool" id="tool">${body}</div>
-      ${illus(TOOL_FIG[cur])}
+      ${cur === 'tekstur' ? figJar(true) : illus(TOOL_FIG[cur])}
     </section>`;
   }
 
@@ -1156,6 +1271,15 @@
     if (d.langpick) { if (setLang(d.langpick)) { showLangPick(false); render(false); } return; }
     if (d.lang) { if (setLang(d.lang)) render(true); return; }
     if (d.copylink) { copyLink(); return; }
+    if (d.jarsoil) { jar.soil = d.jarsoil; document.querySelectorAll('[data-jarsoil]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.jarsoil === jar.soil))); updateJar(); return; }
+    if (d.jarplay) { if (jar.playing) { jarStop(); updateJar(); } else jarPlay(); return; }
+    if (d.jarshake) { jar.x = 0; jarPlay(); return; }
+    if (d.jaruse) {
+      const f = JAR_SOILS.find(x => x.id === jar.soil).f;
+      tex.sand = f[0]; tex.clay = f[2]; updateTexture();
+      document.getElementById('texout').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
     if (d.sharenative) { navigator.share({ title: t('appName'), text: t('shareMessage'), url: APP_URL }).catch(() => {}); return; }
     if (el.id === 'theme') { theme = d.theme === 'dark' ? 'dark' : 'light'; store.set('theme', theme); render(true); return; }
     if (d.hz) {
@@ -1220,6 +1344,7 @@
       if (sand + clay > 100) { if (el.id === 'r-sand') clay = 100 - sand; else sand = 100 - clay; }
       tex.sand = sand; tex.clay = clay; updateTexture(); return;
     }
+    if (el.id === 'r-jar') { jarStop(); jar.x = Number(el.value); updateJar(); return; }
     if (el.id === 'r-ph') { ph = Number(el.value); document.getElementById('phout').innerHTML = phResult(); return; }
     if (el.dataset.slope) { slope[el.dataset.slope] = el.value; document.getElementById('slopeout').innerHTML = slopeResult(); return; }
     if (el.dataset.phx) { phx[el.dataset.phx] = el.value; document.getElementById('phout').innerHTML = phResult(); return; }

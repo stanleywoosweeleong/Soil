@@ -441,3 +441,15 @@ body.picking { overflow: hidden; }
 .sharebox .qr { display: block; width: 180px; height: 180px; padding: 8px; background: #fff; border-radius: var(--r); border: 1px solid var(--line); }
 .shareurl { overflow-wrap: anywhere; }
 .sharebox .lesson-end { margin: 1rem 0 0.5rem; }
+
+/* ----- jar test animation ----- */
+.jarsim svg { max-width: 420px; margin: 0 auto; }
+.jarsim .seg { margin: 0.75rem 0; }
+.jarsim .label { margin: 0.5rem 0 0; }
+.jartime { font: 700 1.5rem var(--display); margin: 0 0 4px; font-variant-numeric: tabular-nums; }
+.jarslider { display: block; }
+.jarslider .ph-ticks { white-space: nowrap; font-size: 0.8rem; }
+.jarslider .ph-ticks span:last-child { transform: translateX(-100%); }
+.jarslider .ph-ticks span:first-child { transform: none; }
+.jarsim .lesson-end { margin: 1rem 0 0.5rem; }
+#jarmsg { min-height: 3em; }

@@ -139,6 +139,26 @@ test('the texture drawing covers the same twelve classes as the classifier', () 
   assert.deepStrictEqual(Object.keys(C.TEXTURE_GROUP).sort(), Object.keys(C.TEXTURE).sort());
 });
 
+test('jar test: each fraction settles in order and finishes on time', () => {
+  for (const k of ['sand', 'silt', 'clay']) {
+    assert.strictEqual(calc.jarSettled(k, 0), 0, k + ' at the start');
+    let prev = 0;
+    for (let s = 1; s <= 4 * 86400; s *= 1.3) { const v = calc.jarSettled(k, s); assert.ok(v >= prev - 1e-12 && v <= 1, `${k} never goes back up or past 1`); prev = v; }
+  }
+  for (let s = 1; s <= 4 * 86400; s *= 1.7) {
+    assert.ok(calc.jarSettled('sand', s) >= calc.jarSettled('silt', s) && calc.jarSettled('silt', s) >= calc.jarSettled('clay', s), 'coarser settles first');
+  }
+  assert.strictEqual(calc.jarSettled('sand', 60), 1, 'sand is down within a minute');
+  assert.ok(calc.jarSettled('silt', 6 * 3600) === 1 && calc.jarSettled('silt', 60) < 0.3, 'silt takes hours');
+  assert.ok(calc.jarSettled('clay', 3600) < 0.1 && calc.jarSettled('clay', 2 * 86400) > 0.9, 'clay takes one to two days');
+  /* the closed form agrees with averaging over the particles one by one */
+  for (const [k, s] of [['silt', 1000], ['clay', 50000], ['sand', 10]]) {
+    let sum = 0; const n = 20000;
+    for (let i = 0; i < n; i++) sum += Math.min(1, s / calc.jarFallTime(k, (i + 0.5) / n));
+    assert.ok(Math.abs(sum / n - calc.jarSettled(k, s)) < 1e-3, `${k} at ${s} s`);
+  }
+});
+
 test('flat ground is a valid slope; blank, negative and zero-run are not', () => {
   assert.deepStrictEqual([calc.slopeOf('0', '10').pct, calc.slopeOf('0', '10').deg], [0, 0]);
   assert.strictEqual(calc.slopeOf('1.5', '10').pct, 15);

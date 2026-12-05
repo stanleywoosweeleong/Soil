@@ -21,6 +21,25 @@
     return 'clay';
   }
 
+  /* ---------- jar test ---------- */
+  /* Seconds a particle takes to fall the full depth of the water in the jar, from the fastest
+     particle of each fraction to the slowest. Rounded teaching values that match the lesson:
+     sand within a minute, silt within a few hours, clay over one to three days. */
+  const JAR_TIMES = { sand: [2, 45], silt: [45, 6 * 3600], clay: [6 * 3600, 3 * 86400] };
+  /* Time for one particle to fall the whole way; u (0 to 1) runs from the fastest to the slowest. */
+  function jarFallTime(kind, u) { const [a, b] = JAR_TIMES[kind]; return a * Math.pow(b / a, u); }
+  /* Share of one fraction (0 to 1) lying on the bottom t seconds after shaking. Particles start
+     spread evenly through the water and fall at a steady speed, so one that needs T seconds for the
+     full depth has a t/T chance of having landed. Averaged over particle sizes spread evenly on a
+     log scale, that comes out in closed form. */
+  function jarSettled(kind, t) {
+    const [a, b] = JAR_TIMES[kind], L = Math.log(b / a);
+    if (!(t > 0)) return 0;
+    if (t >= b) return 1;
+    if (t <= a) return (t / a) * (1 - a / b) / L;
+    return Math.log(t / a) / L + (1 - t / b) / L;
+  }
+
   /* ---------- numbers as shown ---------- */
   /* Every quantity on screen is printed to four significant figures, or as a whole number from 1,000 up.
      shownAs() is the value that printed text stands for, so a line can say "≈" when it was rounded. */
@@ -140,7 +159,7 @@
     return out;
   }
 
-  const api = { classify, shownAs, isExact, eq, massParts, blank, isCount, pctOk, gradeOk, slopeOf, classOf, HA, areaHa, fertProblem, fertLines, parseGrade, measures, appliedOf, summarise };
+  const api = { classify, jarFallTime, jarSettled, shownAs, isExact, eq, massParts, blank, isCount, pctOk, gradeOk, slopeOf, classOf, HA, areaHa, fertProblem, fertLines, parseGrade, measures, appliedOf, summarise };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.SoilCalc = api;
 })(typeof self !== 'undefined' ? self : globalThis);
