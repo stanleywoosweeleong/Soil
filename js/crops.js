@@ -25,18 +25,18 @@ Object.assign(UI, {
 
   /* pH tool: crop target, no lime rate */
   crop: ['Tanaman', 'Crop', '作物'],
-  target: ['Julat pH panduan', 'Guide pH range', '适宜 pH 范围'],
+  target: ['Julat pH yang sesuai', 'Guide pH range', '适宜 pH 范围'],
   limeEst: ['Perlukah kapur?', 'Is lime needed?', '需要施石灰吗？'],
-  inRange: ['pH berada dalam julat panduan tanaman ini. Kapur tidak diperlukan.', 'The pH is within this crop’s guide range. No lime is needed.', 'pH 在该作物的适宜范围内，无需施石灰。'],
-  aboveRange: ['pH melebihi julat panduan. Jangan mengapur.', 'The pH is above the guide range. Do not lime.', 'pH 高于适宜范围，不要施石灰。'],
-  belowRange: ['pH di bawah julat panduan. Kapur mungkin diperlukan, tetapi alat ini tidak memberi kadar.', 'The pH is below the guide range. Lime may be needed, but this tool does not give a rate.', 'pH 低于适宜范围，可能需要施石灰，但本工具不提供施用量。'],
+  inRange: ['pH berada dalam julat yang sesuai untuk tanaman ini. Kapur tidak diperlukan.', 'The pH is within this crop’s guide range. No lime is needed.', 'pH 在该作物的适宜范围内，无需施石灰。'],
+  aboveRange: ['pH melebihi julat yang sesuai. Jangan tabur kapur.', 'The pH is above the guide range. Do not lime.', 'pH 高于适宜范围，不要施石灰。'],
+  belowRange: ['pH di bawah julat yang sesuai. Kapur mungkin diperlukan, tetapi alat ini tidak memberikan kadar.', 'The pH is below the guide range. Lime may be needed, but this tool does not give a rate.', 'pH 低于适宜范围，可能需要施石灰，但本工具不提供施用量。'],
   limeSteps: [
     ['Hantar sampel tanah ke makmal dan minta keperluan kapur, bukan pH sahaja.', 'Send a soil sample to a laboratory and ask for the lime requirement, not only the pH.', '把土样送到实验室，要求测定石灰需要量，而不只是测 pH。'],
-    ['Semak nilai peneutralan pada label kapur; kapur yang kurang tulen memerlukan kuantiti lebih.', 'Check the neutralising value on the lime label; less pure lime needs a larger amount.', '查看石灰包装上的中和值；纯度越低，需要的用量越多。'],
-    ['Ikut kadar dan pecahan pemberian yang disyorkan oleh makmal atau pegawai pertanian.', 'Follow the rate and the split applications recommended by the laboratory or agriculture officer.', '按实验室或农业官员建议的用量施用，并按建议分次施。'],
-    ['Uji semula sebelum mengapur lagi.', 'Retest before liming again.', '再次施石灰前，先复测土壤。'],
+    ['Semak nilai peneutralan pada label kapur; kapur yang kurang tulen perlu ditabur lebih banyak.', 'Check the neutralising value on the lime label; less pure lime needs a larger amount.', '查看石灰包装上的中和值；纯度越低，需要的用量越多。'],
+    ['Ikut kadar yang disyorkan oleh makmal atau pegawai pertanian, dan bahagikan kepada beberapa kali tabur seperti yang disyorkan.', 'Follow the rate and the split applications recommended by the laboratory or agriculture officer.', '按实验室或农业官员建议的用量施用，并按建议分次施。'],
+    ['Uji tanah semula sebelum mengapur lagi.', 'Retest before liming again.', '再次施石灰前，先复测土壤。'],
   ],
-  limeNote: ['Julat panduan ialah nilai umum untuk pH dalam air. Makmal mungkin melaporkan pH dalam kalsium klorida, yang bacaannya lebih rendah.',
+  limeNote: ['Julat ini ialah nilai umum untuk pH yang diukur dalam air. Makmal mungkin melaporkan pH yang diukur dalam larutan kalsium klorida, dan bacaannya lebih rendah.',
              'Guide ranges are general values for pH in water. A laboratory may report pH in calcium chloride, which reads lower.',
              '适宜范围是按加水测定的 pH 给出的一般数值。实验室报告的可能是加氯化钙溶液测定的 pH，读数会偏低。'],
 
@@ -56,7 +56,7 @@ Object.assign(UI, {
 
 /* guide pH ranges (pH in water); general values, not calibrated recommendations */
 const CROP_PH = [
-  { id: 'gen', range: [5.5, 7.0], name: ['Umum', 'General', '一般作物'] },
+  { id: 'gen', range: [5.5, 7.0], name: ['Tanaman umum', 'General', '一般作物'] },
   { id: 'palm', range: [4.5, 6.5], name: ['Kelapa sawit', 'Oil palm', '油棕'] },
   { id: 'durian', range: [5.5, 6.5], name: ['Durian', 'Durian', '榴莲'] },
   { id: 'fruit', range: [5.5, 7.0], name: ['Pokok buah lain', 'Other fruit trees', '其他果树'] },
