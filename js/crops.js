@@ -25,20 +25,20 @@ Object.assign(UI, {
 
   /* pH tool: crop target, no lime rate */
   crop: ['Tanaman', 'Crop', '作物'],
-  target: ['Julat pH panduan', 'Guide pH range', '参考 pH 范围'],
+  target: ['Julat pH panduan', 'Guide pH range', '适宜 pH 范围'],
   limeEst: ['Perlukah kapur?', 'Is lime needed?', '需要施石灰吗？'],
-  inRange: ['pH berada dalam julat panduan tanaman ini. Kapur tidak diperlukan.', 'The pH is within this crop’s guide range. No lime is needed.', 'pH 在该作物的参考范围内，无需施石灰。'],
-  aboveRange: ['pH melebihi julat panduan. Jangan mengapur.', 'The pH is above the guide range. Do not lime.', 'pH 高于参考范围，不要施石灰。'],
-  belowRange: ['pH di bawah julat panduan. Kapur mungkin diperlukan, tetapi alat ini tidak memberi kadar.', 'The pH is below the guide range. Lime may be needed, but this tool does not give a rate.', 'pH 低于参考范围，可能需要施石灰，但本工具不提供用量。'],
+  inRange: ['pH berada dalam julat panduan tanaman ini. Kapur tidak diperlukan.', 'The pH is within this crop’s guide range. No lime is needed.', 'pH 在该作物的适宜范围内，无需施石灰。'],
+  aboveRange: ['pH melebihi julat panduan. Jangan mengapur.', 'The pH is above the guide range. Do not lime.', 'pH 高于适宜范围，不要施石灰。'],
+  belowRange: ['pH di bawah julat panduan. Kapur mungkin diperlukan, tetapi alat ini tidak memberi kadar.', 'The pH is below the guide range. Lime may be needed, but this tool does not give a rate.', 'pH 低于适宜范围，可能需要施石灰，但本工具不提供施用量。'],
   limeSteps: [
-    ['Hantar sampel tanah ke makmal dan minta keperluan kapur, bukan pH sahaja.', 'Send a soil sample to a laboratory and ask for the lime requirement, not only the pH.', '把土样送到实验室，要求测定石灰需要量，而不只是 pH。'],
-    ['Semak nilai peneutralan pada label kapur; kapur yang kurang tulen memerlukan kuantiti lebih.', 'Check the neutralising value on the lime label; less pure lime needs a larger amount.', '查看石灰标签上的中和值；纯度较低的石灰需要更多用量。'],
-    ['Ikut kadar dan pecahan pemberian yang disyorkan oleh makmal atau pegawai pertanian.', 'Follow the rate and the split applications recommended by the laboratory or agriculture officer.', '按实验室或农业官员建议的用量和分次方式施用。'],
-    ['Uji semula sebelum mengapur lagi.', 'Retest before liming again.', '再次施石灰前重新检测。'],
+    ['Hantar sampel tanah ke makmal dan minta keperluan kapur, bukan pH sahaja.', 'Send a soil sample to a laboratory and ask for the lime requirement, not only the pH.', '把土样送到实验室，要求测定石灰需要量，而不只是测 pH。'],
+    ['Semak nilai peneutralan pada label kapur; kapur yang kurang tulen memerlukan kuantiti lebih.', 'Check the neutralising value on the lime label; less pure lime needs a larger amount.', '查看石灰包装上的中和值；纯度越低，需要的用量越多。'],
+    ['Ikut kadar dan pecahan pemberian yang disyorkan oleh makmal atau pegawai pertanian.', 'Follow the rate and the split applications recommended by the laboratory or agriculture officer.', '按实验室或农业官员建议的用量施用，并按建议分次施。'],
+    ['Uji semula sebelum mengapur lagi.', 'Retest before liming again.', '再次施石灰前，先复测土壤。'],
   ],
   limeNote: ['Julat panduan ialah nilai umum untuk pH dalam air. Makmal mungkin melaporkan pH dalam kalsium klorida, yang bacaannya lebih rendah.',
              'Guide ranges are general values for pH in water. A laboratory may report pH in calcium chloride, which reads lower.',
-             '参考范围是针对水浸提 pH 的一般数值。实验室可能报告氯化钙 pH，其读数较低。'],
+             '适宜范围是按水浸提 pH 给出的一般数值。实验室报告的可能是氯化钙浸提 pH，读数会偏低。'],
 
   /* fertiliser tool: tree programme */
   modeTree: ['Program pokok', 'Tree programme', '果树施肥计划'],

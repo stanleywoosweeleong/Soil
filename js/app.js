@@ -28,6 +28,8 @@
   const isLang = code => LANGS.some(l => l.code === code);
   const FIRST_LAUNCH = !isLang(store.get('lang', null));
   let lang = FIRST_LAUNCH ? LANG_ORDER[0] : store.get('lang', null);
+  /* Chinese takes a full-width colon after a label */
+  const colon = () => (lang === 'zh' ? '：' : ': ');
   /* the one place a language is set; it is saved even when it equals the current one */
   function setLang(code) {
     if (!isLang(code)) return false;
@@ -221,7 +223,7 @@
       case 'steps': return `<ol class="steps">${v.map(x => `<li>${rich(x)}</li>`).join('')}</ol>`;
       case 'note': return `<p class="note">${rich(v)}</p>`;
       case 'case': return `<p class="note case"><b>${esc(t('caseLabel'))}.</b> ${rich(v)}</p>`;
-      case 'src': return `<p class="src"><b>${esc(t('srcLabel'))}:</b> ${v.u ? `<a href="${esc(v.u)}" target="_blank" rel="noopener">${esc(v.s)}</a>` : esc(v.s)}.${v.a ? ` <b>${esc(t('appliesLabel'))}:</b> ${rich(v.a)}` : ''}</p>`;
+      case 'src': return `<p class="src"><b>${esc(t('srcLabel'))}${colon()}</b>${v.u ? `<a href="${esc(v.u)}" target="_blank" rel="noopener">${esc(v.s)}</a>` : esc(v.s)}.${v.a ? ` <b>${esc(t('appliesLabel'))}${colon()}</b>${rich(v.a)}` : ''}</p>`;
       case 'formula': return `<p class="formula">${rich(v)}</p>`;
       case 'fig': return FIGS[v] ? FIGS[v]() : illus(v);
       case 'tool': return `<a class="toolcard" href="#/alat/${v}"><span><b>${esc(t(TOOL_KEYS[v]))}</b><small>${esc(t(TOOL_KEYS[v] + 'Desc'))}</small></span><em>${esc(t('openTool'))}</em></a>`;
@@ -259,7 +261,7 @@
       <h2 class="sec">${esc(t('unitsTitle'))}</h2>
       <div class="meter" role="img" aria-label="${esc(t('progress'))} ${pct}%">
         <div class="meter-bar"><i style="width:${pct}%"></i></div>
-        <span>${esc(t('progress'))}: ${done.length}/${ALL_LESSONS.length}</span>
+        <span>${esc(t('progress'))}${colon()}${done.length}/${ALL_LESSONS.length}</span>
       </div>
       ${UNITS.map(u => `<div class="chapter">
         <header><span class="chip emblem" style="background:${u.chip}">${ART.unit[u.n] || u.n}</span>
@@ -275,7 +277,7 @@
 
   const unitHead = (u, title) => `<a class="back" href="#/">‹ ${esc(t('backToNotes'))}</a>
     <header class="lesson-head"><span class="chip" style="background:${u.chip}">${u.n}</span>
-      <div><p class="label">${esc(t('unit'))} ${u.n}: ${esc(tr(u.title))}</p><h1>${esc(title)}</h1></div></header>`;
+      <div><p class="label">${esc(t('unit'))} ${u.n}${colon()}${esc(tr(u.title))}</p><h1>${esc(title)}</h1></div></header>`;
 
   function pageLesson(id) {
     if (!ALL_LESSONS.includes(id)) return pageHome();
@@ -304,7 +306,7 @@
     const a = ACTIVITIES[u.n];
     return `<article class="lesson">
       ${unitHead(u, tr(a.title))}
-      <p class="note"><b>${esc(t('youNeed'))}:</b> ${esc(tr(a.need))}</p>
+      <p class="note"><b>${esc(t('youNeed'))}${colon()}</b>${esc(tr(a.need))}</p>
       <ol class="steps">${a.steps.map(s => `<li>${rich(s)}</li>`).join('')}</ol>
       ${a.fig ? illus(a.fig) : ''}
       <div class="lesson-end"><a class="btn ghost" href="#/kuiz/${u.n}">${esc(t('takeQuiz'))}</a></div>
@@ -412,7 +414,7 @@
     return `<div class="readout">
         <p class="label">pH ${ph.toFixed(1)}</p>
         <p class="big">${esc(tr(b.name))}</p>
-        <p><b>${esc(t('whatToDo'))}:</b> ${esc(tr(b.text))}</p>
+        <p><b>${esc(t('whatToDo'))}${colon()}</b>${esc(tr(b.text))}</p>
       </div>
       <ul class="res plain-res">
         <li><span>${esc(t('alRisk'))}</span><b class="risk ${b.risk}">${esc(t(b.risk))}</b></li>
@@ -430,7 +432,7 @@
       : ph >= lo ? `<p>${esc(t('inRange'))}</p>`
       : `<p>${esc(t('belowRange'))}</p><ol class="steps">${UI.limeSteps.map(x => `<li>${esc(tr(x))}</li>`).join('')}</ol>`;
     return `<h2>${esc(t('limeEst'))}</h2>
-      <p class="label">${esc(tr(crop.name))}: ${esc(t('target'))} ${lo.toFixed(1)} – ${hi.toFixed(1)}</p>${body}
+      <p class="label">${esc(tr(crop.name))}${colon()}${esc(t('target'))} ${lo.toFixed(1)} – ${hi.toFixed(1)}</p>${body}
       <p class="hint">${esc(t('limeNote'))}</p>`;
   }
   function toolPh() {
@@ -482,7 +484,7 @@
       <div aria-live="polite">${hit ? `<div class="readout">
         <p class="label">${esc(t('defLikely'))}</p>
         <p class="big">${esc(tr(hit.name))} (${hit.s})</p>
-        <p><b>${esc(t('whatToDo'))}:</b> ${esc(tr(hit.fix))}</p>
+        <p><b>${esc(t('whatToDo'))}${colon()}</b>${esc(tr(hit.fix))}</p>
         <p class="note">${esc(t('defCaveat'))}</p></div>` : ''}</div>`;
   }
 
@@ -616,7 +618,7 @@
     const price = Number(fert.price) || 0;
     return `<h2>${esc(t('contains'))}</h2>
       <ul class="res">${syms.map((sym, i) => `<li><span>${sym}</span><b>${kg(amt[i])}</b><small>${fmt(w)} kg × ${fmt(g[i] / 100)} ${massExact(amt[i]) && isExact(w) ? '=' : '≈'} ${kg(amt[i])}</small></li>`).join('')}</ul>
-      <p><b>${esc(t('elemental'))}:</b> P ${massExact(amt[1] * 0.436) ? '' : '≈ '}${kg(amt[1] * 0.436)} (P₂O₅ × 0.436) · K ${massExact(amt[2] * 0.83) ? '' : '≈ '}${kg(amt[2] * 0.83)} (K₂O × 0.83)</p>
+      <p><b>${esc(t('elemental'))}${colon()}</b>P ${massExact(amt[1] * 0.436) ? '' : '≈ '}${kg(amt[1] * 0.436)} (P₂O₅ × 0.436) · K ${massExact(amt[2] * 0.83) ? '' : '≈ '}${kg(amt[2] * 0.83)} (K₂O × 0.83)</p>
       ${price > 0 && sum > 0 ? `<ul class="res"><li><span>${esc(t('costPerKg'))}</span><b>${isExact(price / sum) ? '' : '≈ '}${fmt(price / sum)}</b><small>${fmt(price)} ÷ ${kg(sum)}. ${esc(t('costNote'))}</small></li></ul>` : ''}`;
   }
   function toolFert() {
@@ -755,7 +757,7 @@
           ${sum.organicCount ? row(t('sumOrganicTotal'), sum.organicTotal) : ''}
           ${sum.organicWithAvail ? row(t('sumOrganicAvail'), sum.organicAvail) : ''}
         </tbody></table></div>` : `<p class="empty">${esc(t('noneGraded'))}</p>`}
-        ${sum.costed ? `<p><b>${esc(t('sumCost'))}:</b> RM ${fmt(sum.cost)}${areaHaOfPlot > 0 ? ` (RM ${fmt(sum.cost / areaHaOfPlot)} ${esc(t('perHaShort'))})` : ''} <span class="plain">${esc(fill('sumCosted', { a: sum.costed, b: sum.count }))}</span></p>` : ''}
+        ${sum.costed ? `<p><b>${esc(t('sumCost'))}${colon()}</b>RM ${fmt(sum.cost)}${areaHaOfPlot > 0 ? ` (RM ${fmt(sum.cost / areaHaOfPlot)} ${esc(t('perHaShort'))})` : ''} <span class="plain">${esc(fill('sumCosted', { a: sum.costed, b: sum.count }))}</span></p>` : ''}
         ${sum.ungraded ? `<p class="hint">${esc(fill('sumUngraded', { n: sum.ungraded }))}</p>` : ''}`;
     }).join('');
     return `<h2>${esc(t('summary'))}</h2>${blocks}${anyOrganic ? `<p class="hint">${esc(t('sumOrganicNote'))}</p>` : ''}`;
